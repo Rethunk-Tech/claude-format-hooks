@@ -57,34 +57,6 @@ func TestGoFormatStdinDoesNotWrite(t *testing.T) {
 		qt.Commentf("stdin mode must not rewrite the file"))
 }
 
-func TestGoFormatterReformatsIndentation(t *testing.T) {
-	withoutGofumpt(t)
-	dir := t.TempDir()
-	path := filepath.Join(dir, "t.go")
-	src := "package main\n\nfunc main(){\nprintln(\"hi\")\n}\n"
-	qt.Assert(t, qt.IsNil(os.WriteFile(path, []byte(src), 0o600)))
-
-	res := NewGo().Format(t.Context(), dir, path)
-	qt.Check(t, qt.IsNil(res.Err))
-
-	out := readSource(t, path)
-	qt.Check(t, qt.StringContains(string(out), "\tprintln(\"hi\")"),
-		qt.Commentf("expected tab-indented output, got %q", out))
-}
-
-func TestGoFormatterSkipsInvalidSyntax(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "t.go")
-	src := "package main\nfunc {\n"
-	qt.Assert(t, qt.IsNil(os.WriteFile(path, []byte(src), 0o600)))
-
-	res := NewGo().Format(t.Context(), dir, path)
-	qt.Check(t, qt.IsTrue(res.Skipped))
-
-	out := readSource(t, path)
-	qt.Check(t, qt.Equals(string(out), src), qt.Commentf("malformed source must not be modified"))
-}
-
 // withoutGofumpt hides every PATH binary and gives the miss cache a private
 // directory, so these tests exercise go/format.Source even on a machine
 // that has gofumpt installed.

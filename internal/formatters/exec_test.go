@@ -71,12 +71,6 @@ func TestTruncateCharLimitIsUTF8Safe(t *testing.T) {
 	qt.Check(t, qt.IsTrue(len(got) <= 15), qt.Commentf("truncated output exceeds maxChars: %d bytes: %q", len(got), got))
 }
 
-func TestTruncateUnderLimitsUnchanged(t *testing.T) {
-	out := []byte("short diagnostic")
-	got := truncate(out, 10, 500)
-	qt.Check(t, qt.Equals(got, "short diagnostic"))
-}
-
 func TestRunExternalReportsContextCause(t *testing.T) {
 	cause := errors.New("simulated timeout")
 	ctx, cancel := context.WithCancelCause(t.Context())

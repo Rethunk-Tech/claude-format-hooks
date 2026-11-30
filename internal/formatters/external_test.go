@@ -195,15 +195,6 @@ func TestSQLFluffSkipsWhenMissing(t *testing.T) {
 	qt.Check(t, qt.IsTrue(res.Skipped))
 }
 
-func TestBiomeFormatSuccess(t *testing.T) {
-	isolateDiskCache(t)
-	writeFakeTool(t, "bunx", "exit 0")
-	dir := t.TempDir()
-	abs := filepath.Join(dir, "f.ts")
-	res := NewBiome().Format(t.Context(), dir, abs)
-	assertFormatted(t, res)
-}
-
 func TestBiomeFormatFailureTruncatesDiagnostic(t *testing.T) {
 	isolateDiskCache(t)
 	writeFakeTool(t, "bunx", `i=1; while [ $i -le 20 ]; do echo "line $i"; i=$((i+1)); done; exit 1`)

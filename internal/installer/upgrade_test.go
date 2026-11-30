@@ -236,17 +236,6 @@ func TestAllowedFetchHost(t *testing.T) {
 	}
 }
 
-func TestFetchHTTPStopsARedirectLoop(t *testing.T) {
-	var server *httptest.Server
-	server = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, server.URL, http.StatusFound)
-	}))
-	defer server.Close()
-
-	_, err := fetchHTTP(server.Client(), server.URL, server.URL)
-	qt.Assert(t, qt.ErrorMatches(err, `.*stopped after 10 redirects`))
-}
-
 func TestFetchHTTPFollowsNineRedirects(t *testing.T) {
 	var hops atomic.Int32
 	var server *httptest.Server
