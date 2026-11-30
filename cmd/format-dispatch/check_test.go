@@ -33,31 +33,6 @@ func writeCheckFile(t *testing.T, dir, name, content string) string {
 	return path
 }
 
-func TestCheckExitsOneAndNamesTheFile(t *testing.T) {
-	dir := t.TempDir()
-	path := writeCheckFile(t, dir, "bad.json", unformattedJSON)
-
-	var out, errOut bytes.Buffer
-	qt.Assert(t, qt.Equals(runCheck([]string{dir}, &out, &errOut), 1))
-	qt.Check(t, qt.StringContains(out.String(), path),
-		qt.Commentf("the offending path must be named, or CI output is useless"))
-}
-
-func TestCheckNeverModifiesTheFilesItInspects(t *testing.T) {
-	// The whole contract: a check that reformats what it inspects is not a
-	// check. This is also why the copy is made beside the original rather
-	// than the original being formatted and restored.
-	dir := t.TempDir()
-	path := writeCheckFile(t, dir, "bad.json", unformattedJSON)
-
-	var out, errOut bytes.Buffer
-	qt.Assert(t, qt.Equals(runCheck([]string{dir}, &out, &errOut), 1))
-
-	after, err := os.ReadFile(filepath.Clean(path))
-	qt.Assert(t, qt.IsNil(err))
-	qt.Check(t, qt.Equals(string(after), unformattedJSON))
-}
-
 // Replacing an already formatted file with a copy of itself still changes its
 // inode and mtime: hardlinks split, make-style builds rebuild, and an edit a
 // sibling lands while the formatter runs is overwritten by the "restore".
@@ -73,21 +48,6 @@ func TestCheckDoesNotReplaceAFileTheFormatterLeftAlone(t *testing.T) {
 	after, err := os.Stat(path)
 	qt.Assert(t, qt.IsNil(err))
 	qt.Check(t, qt.IsTrue(os.SameFile(before, after)))
-}
-
-func TestCheckLeavesNoScratchFilesBehind(t *testing.T) {
-	// The scratch copy lands in the file's own directory (so config
-	// discovery still works), which makes cleanup load-bearing -- a leaked
-	// .fmtcheck-* file would show up in the operator's git status.
-	dir := t.TempDir()
-	writeCheckFile(t, dir, "bad.json", unformattedJSON)
-
-	var out, errOut bytes.Buffer
-	qt.Assert(t, qt.Equals(runCheck([]string{dir}, &out, &errOut), 1))
-
-	entries, err := os.ReadDir(dir)
-	qt.Assert(t, qt.IsNil(err))
-	qt.Check(t, qt.Equals(len(entries), 1))
 }
 
 func TestCheckAcceptsIndividualFiles(t *testing.T) {
@@ -174,8 +134,18 @@ func TestCheckReportsEveryFailure(t *testing.T) {
 
 	var out, errOut strings.Builder
 	qt.Check(t, qt.Equals(runCheck([]string{dir}, &out, &errOut), 1))
-	qt.Check(t, qt.StringContains(out.String(), first))
+	qt.Check(t, qt.StringContains(out.String(), first),
+		qt.Commentf("the offending path must be named, or CI output is useless"))
 	qt.Check(t, qt.StringContains(out.String(), second))
+
+	// A check that reformats what it inspects is not a check.
+	qt.Check(t, qt.Equals(readFile(t, first), unformattedJSON))
+	qt.Check(t, qt.Equals(readFile(t, second), unformattedJSON))
+	// The scratch copy lands beside the original, so a leak would show in
+	// the operator's git status.
+	entries, err := os.ReadDir(dir)
+	qt.Assert(t, qt.IsNil(err))
+	qt.Check(t, qt.Equals(len(entries), 2))
 }
 
 // prettier, biome and taplo decide which files are theirs by path, so a
