@@ -44,7 +44,7 @@ import (
 // budget above it can never fire and the operator gets a bare kill instead
 // of errFormatterTimeout's explanation. The gap absorbs process startup and
 // the write of the diagnostic itself.
-const formatterTimeout = 4 * time.Second
+var formatterTimeout = 4 * time.Second
 
 // errFormatterTimeout is context.Cause(ctx) once formatterTimeout fires, so
 // a hung formatter's diagnostic says why instead of surfacing the generic

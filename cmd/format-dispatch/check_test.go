@@ -739,6 +739,11 @@ func TestCheckDispatchesNestedBiomeFromProjectRoot(t *testing.T) {
 	t.Setenv("FMTCHECK_MARKER", marker)
 	t.Setenv("PATH", toolDir)
 
+	// No test is t.Parallel, so nothing reads the var concurrently.
+	origTimeout := formatterTimeout
+	formatterTimeout = 100 * time.Millisecond
+	t.Cleanup(func() { formatterTimeout = origTimeout })
+
 	var out, errOut bytes.Buffer
 	qt.Check(t, qt.Equals(runCheck([]string{projectRoot}, &out, &errOut), 1))
 	qt.Check(t, qt.Equals(readFile(t, marker), projectRoot),
