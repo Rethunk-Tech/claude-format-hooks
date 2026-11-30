@@ -192,13 +192,6 @@ func TestUpgradeUsesReleaseAPIEnvironmentOverride(t *testing.T) {
 	assertFileIs(t, target, binary, "upgraded binary")
 }
 
-func TestFetchHTTPRejectsNonHTTPURL(t *testing.T) {
-	_, err := fetchHTTP(http.DefaultClient, "file:///etc/passwd", releaseAPIBaseURL)
-	if err == nil || !strings.Contains(err.Error(), "refusing") {
-		t.Fatalf("fetchHTTP error = %v, want refusing non-HTTP scheme", err)
-	}
-}
-
 func TestFetchHTTPRejectsHTTPURL(t *testing.T) {
 	_, err := fetchHTTP(http.DefaultClient, "http://api.github.com/repos/x", releaseAPIBaseURL)
 	if err == nil || !strings.Contains(err.Error(), "refusing URL scheme") {

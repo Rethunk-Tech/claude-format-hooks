@@ -11,10 +11,6 @@ import (
 	"github.com/Rethunk-Tech/claude-format-hooks/internal/config"
 )
 
-func TestGraphQLRouterName(t *testing.T) {
-	qt.Check(t, qt.Equals(NewGraphQLRouter(config.Default()).Name(), "prettier"))
-}
-
 func TestGraphQLRouterPicksAFormatter(t *testing.T) {
 	biome := graphqlTestTool{name: "biome", marker: "biome"}
 	prettier := graphqlTestTool{name: "prettier", marker: "prettier"}

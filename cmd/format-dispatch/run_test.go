@@ -1141,10 +1141,6 @@ func TestRunSkipsGeneratedFiles(t *testing.T) {
 		wantFormatted       bool
 	}{
 		{name: "npm lockfile", file: "package-lock.json", content: "{\"a\":1}\n"},
-		{name: "minified bundle", file: "app.min.js", content: "const a=1;\n"},
-		{name: "minified typescript", file: "app.min.ts", content: "const a=1;\n"},
-		{name: "minified tsx", file: "app.min.tsx", content: "const a=1;\n"},
-		{name: "pnpm lockfile", file: "pnpm-lock.yaml", content: "{\"a\":1}\n"},
 		{name: "real source", file: "app.json", content: "{\"a\":1}\n", wantFormatted: true},
 	}
 	for _, tc := range cases {

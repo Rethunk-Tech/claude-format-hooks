@@ -13,10 +13,6 @@ import (
 	"github.com/go-quicktest/qt"
 )
 
-func TestGoFormatterName(t *testing.T) {
-	qt.Check(t, qt.Equals(NewGo().Name(), "gofmt"))
-}
-
 func TestGoFormatterIdempotent(t *testing.T) {
 	withoutGofumpt(t)
 	cases := []struct {

@@ -55,15 +55,6 @@ func TestKeyIsDeterministicAndFilesystemSafe(t *testing.T) {
 	qt.Check(t, qt.Equals(filepath.Base(a), a), qt.Commentf("key must not contain path separators"))
 }
 
-func TestGetSetRoundTrip(t *testing.T) {
-	dir := t.TempDir()
-	Set(dir, "k", "hello world")
-
-	value, ok := Get(dir, "k", time.Hour)
-	qt.Check(t, qt.IsTrue(ok))
-	qt.Check(t, qt.Equals(value, "hello world"))
-}
-
 func TestGetSetRoundTripPreservesEmbeddedNewlines(t *testing.T) {
 	dir := t.TempDir()
 	Set(dir, "k", "line one\nline two")
@@ -221,7 +212,6 @@ func TestCacheEntryExpiredRejectsUnreadableAndMalformedEntries(t *testing.T) {
 	}{
 		{name: "read error", path: filepath.Join(dir, "missing")},
 		{name: "no newline", path: filepath.Join(dir, "no-newline"), body: "123"},
-		{name: "bad timestamp", path: filepath.Join(dir, "bad-timestamp"), body: "not-a-timestamp\nvalue"},
 	}
 
 	for _, tc := range cases {

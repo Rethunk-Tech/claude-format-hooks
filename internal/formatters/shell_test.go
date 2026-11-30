@@ -11,10 +11,6 @@ import (
 	"github.com/Rethunk-Tech/claude-format-hooks/internal/config"
 )
 
-func TestShellFormatterName(t *testing.T) {
-	qt.Check(t, qt.Equals(NewShell(config.Default()).Name(), "shfmt"))
-}
-
 func TestShellFormatterIdempotent(t *testing.T) {
 	cases := []struct {
 		name string

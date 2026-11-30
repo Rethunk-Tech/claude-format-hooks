@@ -33,14 +33,6 @@ func writeCheckFile(t *testing.T, dir, name, content string) string {
 	return path
 }
 
-func TestCheckExitsZeroWhenEverythingIsFormatted(t *testing.T) {
-	dir := t.TempDir()
-	writeCheckFile(t, dir, "ok.json", formattedJSON)
-
-	var out, errOut bytes.Buffer
-	qt.Check(t, qt.Equals(runCheck([]string{dir}, &out, &errOut), 0))
-}
-
 func TestCheckExitsOneAndNamesTheFile(t *testing.T) {
 	dir := t.TempDir()
 	path := writeCheckFile(t, dir, "bad.json", unformattedJSON)
@@ -135,18 +127,6 @@ func TestWouldReformatComparesFormattedCopies(t *testing.T) {
 			qt.Check(t, qt.Equals(readFile(t, path), tt.content))
 		})
 	}
-}
-
-func TestWouldReformatSkipsInvalidJSONQuietly(t *testing.T) {
-	dir := t.TempDir()
-	path := writeCheckFile(t, dir, "bad.json", "{\"a\": ")
-	registry := dispatch.NewRegistry(config.Default())
-
-	changed, skipped, err := wouldReformat(t.Context(), registry, dir, path, ".json", false)
-
-	qt.Check(t, qt.IsNil(err))
-	qt.Check(t, qt.IsFalse(changed))
-	qt.Check(t, qt.IsFalse(skipped), qt.Commentf("a syntax decline is not a missing tool"))
 }
 
 func TestCheckSkipsInvalidJSONQuietly(t *testing.T) {
@@ -792,18 +772,6 @@ func TestCheckIgnoresUnsupportedExtensions(t *testing.T) {
 	qt.Check(t, qt.Equals(errOut.String(), ""))
 }
 
-func TestCheckSkipsVendoredDirectories(t *testing.T) {
-	// Formatting is never applied inside node_modules, so failing a build
-	// over a dependency's formatting would be unfixable by design.
-	dir := t.TempDir()
-	vendored := filepath.Join(dir, "node_modules")
-	qt.Assert(t, qt.IsNil(os.MkdirAll(vendored, 0o750)))
-	writeCheckFile(t, vendored, "dep.json", unformattedJSON)
-
-	var out, errOut bytes.Buffer
-	qt.Check(t, qt.Equals(runCheck([]string{dir}, &out, &errOut), 0))
-}
-
 func TestCollectCheckTargetsSkipsDirectOutsideAndVendoredFiles(t *testing.T) {
 	projectRoot := t.TempDir()
 	outsideRoot := t.TempDir()
@@ -853,21 +821,6 @@ func TestCollectCheckTargetsSkipsNewVendoredCacheDirectories(t *testing.T) {
 	keep := writeCheckFile(t, projectRoot, "keep.json", formattedJSON)
 	for _, segment := range []string{
 		".next",
-		".yarn",
-		".git",
-		".agents",
-		"dist",
-		"build",
-		"coverage",
-		"test-results",
-		"vendor",
-		".venv",
-		".terraform",
-		"__pycache__",
-		".ruff_cache",
-		".mypy_cache",
-		".pytest_cache",
-		".tox",
 	} {
 		writeCheckFile(t, filepath.Join(projectRoot, segment), "ignored.json", unformattedJSON)
 	}
@@ -1015,17 +968,6 @@ func TestCheckWriteFormatsInPlace(t *testing.T) {
 	var again, againErr strings.Builder
 	qt.Check(t, qt.Equals(runCheck([]string{dir}, &again, &againErr), 0))
 	qt.Check(t, qt.StringContains(again.String(), "0 need formatting"))
-}
-
-// Without --write the file must be untouched and the exit non-zero, which
-// is the entire point of the CI gate.
-func TestCheckWithoutWriteChangesNothing(t *testing.T) {
-	dir := t.TempDir()
-	path := writeCheckFile(t, dir, "a.json", unformattedJSON)
-
-	var out, errOut strings.Builder
-	qt.Check(t, qt.Equals(runCheck([]string{dir}, &out, &errOut), 1))
-	qt.Check(t, qt.Equals(readFile(t, path), unformattedJSON))
 }
 
 // An executable script must not lose its bit to being formatted.

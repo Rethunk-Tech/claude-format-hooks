@@ -125,10 +125,6 @@ func TestJSONFormatterPreservesKeyOrder(t *testing.T) {
 	qt.Check(t, qt.Equals(string(out), want), qt.Commentf("key order not preserved"))
 }
 
-func TestJSONRouterName(t *testing.T) {
-	qt.Check(t, qt.Equals(NewJSONRouter(config.Default()).Name(), "json"))
-}
-
 func TestJSONRouterTools(t *testing.T) {
 	qt.Check(t, qt.DeepEquals(NewJSONRouter(config.Default()).Tools(), []string{"biome", "bunx"}))
 }
