@@ -2,12 +2,12 @@ package diskcache
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -344,31 +344,22 @@ func TestSetSwallowsWriteFailure(t *testing.T) {
 	Set(filepath.Join(parent, "sub"), "k", "value")
 }
 
-// --check formats many files at once, so the same key gets Set from
-// several workers concurrently. Every reader must see a complete entry --
-// a torn write parses as a miss, which is safe but silently defeats the
-// cache it was written to fill.
-func TestSetIsAtomicUnderConcurrency(t *testing.T) {
+// A write that fails between the temp file and the rename must leave the
+// previous entry readable and no temp file behind.
+func TestSetFailureBeforeRenameKeepsOldValue(t *testing.T) {
 	dir := t.TempDir()
-	key := Key("ns", "concurrent")
-	const value = "a value long enough that a partial write would be visible in a read"
+	key := Key("ns", "atomic")
+	Set(dir, key, "old")
 
-	var wg sync.WaitGroup
-	for range 32 {
-		wg.Go(func() {
-			for range 20 {
-				Set(dir, key, value)
-				if got, ok := Get(dir, key, time.Minute); ok && got != value {
-					t.Errorf("torn read: %q", got)
-				}
-			}
-		})
-	}
-	wg.Wait()
+	orig := renameFile
+	renameFile = func(string, string) error { return errors.New("injected") }
+	t.Cleanup(func() { renameFile = orig })
+	Set(dir, key, "new")
 
 	got, ok := Get(dir, key, time.Minute)
 	qt.Check(t, qt.IsTrue(ok))
-	qt.Check(t, qt.Equals(got, value))
+	qt.Check(t, qt.Equals(got, "old"))
+	assertNoDottedTemps(t, dir, 2)
 }
 
 // The temp files Set renames from must not survive, or the cache

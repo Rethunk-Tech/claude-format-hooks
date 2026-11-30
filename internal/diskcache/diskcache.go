@@ -214,6 +214,9 @@ func cacheEntryExpired(path string, maxAge time.Duration) bool {
 	return ok && time.Since(stamped) >= maxAge
 }
 
+// renameFile is os.Rename; tests replace it to fail a write after the temp file exists.
+var renameFile = os.Rename
+
 // Set records value under key within dir, timestamped now. A failure to
 // write is swallowed — the cache is a pure performance optimization,
 // never something the cached work should be blocked on.
@@ -245,7 +248,7 @@ func Set(dir, key, value string) {
 		_ = os.Remove(tmpName)
 		return
 	}
-	if err := os.Rename(tmpName, filepath.Join(dir, key)); err != nil {
+	if err := renameFile(tmpName, filepath.Join(dir, key)); err != nil {
 		_ = os.Remove(tmpName)
 	}
 }
