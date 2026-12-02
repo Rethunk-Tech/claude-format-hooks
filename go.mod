@@ -7,7 +7,7 @@ require (
 	github.com/go-quicktest/qt v1.102.0
 	github.com/tailscale/hujson v0.0.0-20261128205455-cb690bbf4833
 	mvdan.cc/editorconfig v0.3.0
-	mvdan.cc/sh/v3 v3.14.1
+	mvdan.cc/sh/v3 v3.15.0
 )
 
 require (
