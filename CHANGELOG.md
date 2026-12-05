@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-05
+
 ### Fixed
 
 - `--check` interrupted by SIGINT/SIGTERM removes outstanding `.fmtcheck-*` probe files; `os.Exit` used to skip their cleanup.
